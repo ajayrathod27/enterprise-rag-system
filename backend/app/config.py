@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -9,6 +10,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+_DEFAULT_DATA_ROOT = "/tmp/data" if os.getenv("VERCEL") else "data"
 
 
 class Settings(BaseSettings):
@@ -46,10 +48,10 @@ class Settings(BaseSettings):
     relevance_threshold: float = Field(default=0.15, ge=0.0, le=1.0)
 
     # Storage paths
-    data_dir: str = "data"
-    upload_dir: str = "data/uploads"
-    vector_store_dir: str = "data/vector_store"
-    metadata_file: str = "data/documents.json"
+    data_dir: str = _DEFAULT_DATA_ROOT
+    upload_dir: str = f"{_DEFAULT_DATA_ROOT}/uploads"
+    vector_store_dir: str = f"{_DEFAULT_DATA_ROOT}/vector_store"
+    metadata_file: str = f"{_DEFAULT_DATA_ROOT}/documents.json"
     vector_store_backend: Literal["faiss"] = "faiss"
 
     @field_validator("chunk_overlap")
